@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <RootNamespace>MultitonEnums</RootNamespace>
+        <AssemblyName>MultitonEnums</AssemblyName>
+        <IsPackable>true</IsPackable>
+
+        <PackageId>MultitonEnums</PackageId>
+        <Version>0.1.0</Version>
+        <Authors>nudykw</Authors>
+        <Description>enum with extensible fields: a closed set of values as a class, with lookup, equality, ordering, JSON and TypeConverter support and no dependencies outside the BCL.</Description>
+        <PackageTags>enum;multiton;dotnet;csharp;pattern;closed-set</PackageTags>
+        <PackageLicenseExpression>MIT</PackageLicenseExpression>
+        <PackageProjectUrl>https://github.com/nudykw/multiton-enum</PackageProjectUrl>
+        <RepositoryUrl>https://github.com/nudykw/multiton-enum</RepositoryUrl>
+        <RepositoryType>git</RepositoryType>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <IncludeSymbols>true</IncludeSymbols>
+        <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+        <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <!-- The package readme is the library README one level up (src/README.md). -->
+        <None Include="..\README.md" Pack="true" PackagePath="\" />
+    </ItemGroup>
+
+</Project>

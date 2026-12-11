@@ -1,0 +1,36 @@
+<Project>
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <LangVersion>latest</LangVersion>
+
+        <AnalysisLevel>latest</AnalysisLevel>
+        <AnalysisMode>All</AnalysisMode>
+        <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+        <CodeAnalysisTreatWarningsAsErrors>true</CodeAnalysisTreatWarningsAsErrors>
+        <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <!-- Source-generated members are easier to review when they are also written to obj/. -->
+        <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
+        <CompilerGeneratedFilesOutputPath>$(MSBuildProjectDirectory)\obj\Generated</CompilerGeneratedFilesOutputPath>
+        <!-- CS1591: no XML docs on every public member.
+             CS8524/CA1008: mirror enums intentionally start at 1 (they copy member values) and are
+             produced only by casting a registered member's Value, so unnamed values cannot occur;
+             suppressing CS8524 keeps CS8509 (a missed named member) a build error instead of a
+             warning, which is what the enum-like switch relies on. -->
+        <NoWarn>$(NoWarn);CS1591;CS8524;CA1008</NoWarn>
+
+        <!-- Offline machine: packages come from the global cache only (see NuGet.config). -->
+        <NuGetAudit>false</NuGetAudit>
+        <RestorePackagesWithLockFile>false</RestorePackagesWithLockFile>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="SonarAnalyzer.CSharp">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
+    </ItemGroup>
+</Project>

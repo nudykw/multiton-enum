@@ -1,0 +1,35 @@
+root = true
+
+[*.cs]
+indent_style = space
+indent_size = 4
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+
+# The whole point of the pattern: a closed set of values is a static registry that lives
+# inside a generic base type, and equality is by value rather than by reference.
+# These rules accept exactly that trade-off; everything else stays at AnalysisMode=All.
+dotnet_diagnostic.CA1000.severity = none
+
+# The type is named after System.Enum on purpose.
+dotnet_diagnostic.CA1711.severity = none
+
+# The base is inherited on purpose: a deriving type may add fields, while equality stays
+# by Value (CA1036/S1210 are satisfied by the <, <=, >, >= operators).
+dotnet_diagnostic.S4035.severity = none
+
+# Library public API is intentional, and the base is designed to be inherited by user code.
+dotnet_diagnostic.CA1515.severity = none
+
+# Rules below are relaxed for the same reason: the repository keeps AnalysisMode=All, but these
+# four would only add noise to nullable-guard and async code that is deliberate here.
+dotnet_diagnostic.CA1062.severity = none
+dotnet_diagnostic.CA1812.severity = suggestion
+dotnet_diagnostic.CA1031.severity = none
+dotnet_diagnostic.CA2007.severity = none
+dotnet_diagnostic.CS8618.severity = suggestion
+
+[*.{csproj,props,targets,slnx,config}]
+indent_style = space
+indent_size = 4

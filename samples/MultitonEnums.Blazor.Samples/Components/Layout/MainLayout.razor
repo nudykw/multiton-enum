@@ -1,0 +1,25 @@
+@inherits LayoutComponentBase
+@inject CultureState Culture
+@inject NavigationManager Navigation
+
+<div class="shell">
+    <header class="shell__header">
+        <div class="brand">
+            <span class="brand__mark">ME</span>
+            <div>
+                <h1 class="brand__title">@Culture.Text.AppTitle</h1>
+                <p class="brand__subtitle">@Culture.Text.Subtitle</p>
+            </div>
+        </div>
+        <div class="language" role="group" aria-label="@Culture.Text.Language">
+            <a class="language__button @(Culture.Code == Cultures.English ? "is-active" : null)"
+               href="@CultureLinks.For(new Uri(Navigation.Uri), Cultures.English)">EN</a>
+            <a class="language__button @(Culture.Code == Cultures.Ukrainian ? "is-active" : null)"
+               href="@CultureLinks.For(new Uri(Navigation.Uri), Cultures.Ukrainian)">UA</a>
+        </div>
+    </header>
+
+    <main class="shell__main">@Body</main>
+
+    <footer class="shell__footer">MultitonEnum · Blazor static SSR · WebApi · Gridify</footer>
+</div>

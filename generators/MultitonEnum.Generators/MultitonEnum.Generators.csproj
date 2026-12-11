@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <!-- net8.0 instead of the canonical netstandard2.0: the offline cache has no
+             NETStandard.Library 2.0.3. The assembly is loaded by the compiler (dotnet build),
+             which runs on .NET 8+; netstandard2.0 is only needed for Visual Studio. -->
+        <TargetFramework>net8.0</TargetFramework>
+        <LangVersion>latest</LangVersion>
+        <IsRoslynComponent>true</IsRoslynComponent>
+
+        <!-- Compile-time tooling: repo-wide analysis settings do not apply here. -->
+        <EnableNETAnalyzers>false</EnableNETAnalyzers>
+        <RunAnalyzers>false</RunAnalyzers>
+        <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+        <GenerateDocumentationFile>false</GenerateDocumentationFile>
+
+        <!-- Shipped as an analyzer package: no lib/, no dependencies, just analyzers/dotnet/cs. -->
+        <IsPackable>true</IsPackable>
+        <PackageId>MultitonEnums.Generators</PackageId>
+        <Version>0.1.0</Version>
+        <Authors>nudykw</Authors>
+        <Description>Roslyn source generator for MultitonEnums: emits the Kind mirror enum, the Kind property, an exhaustive Match&lt;TResult&gt; and the TypeConverter/JsonConverter attributes for every multiton type.</Description>
+        <PackageTags>roslyn;source-generator;analyzer;enum;multiton</PackageTags>
+        <PackageLicenseExpression>MIT</PackageLicenseExpression>
+        <PackageProjectUrl>https://github.com/nudykw/multiton-enum</PackageProjectUrl>
+        <RepositoryUrl>https://github.com/nudykw/multiton-enum</RepositoryUrl>
+        <RepositoryType>git</RepositoryType>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <!-- An analyzer package has no lib/ output, so a symbols package would be empty (NU5017). -->
+        <IncludeSymbols>false</IncludeSymbols>
+        <PublishRepositoryUrl>true</PublishRepositoryUrl>
+        <IncludeBuildOutput>false</IncludeBuildOutput>
+        <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.CodeAnalysis.CSharp">
+            <PrivateAssets>all</PrivateAssets>
+        </PackageReference>
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- The analyzer lives in analyzers/dotnet/cs, so a consumer only adds the package reference. -->
+        <None Include="$(OutputPath)\$(AssemblyName).dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
+        <None Update="README.md" Pack="true" PackagePath="\" />
+    </ItemGroup>
+
+</Project>

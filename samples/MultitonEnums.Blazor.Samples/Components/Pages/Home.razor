@@ -1,0 +1,336 @@
+@page "/"
+@inject TasksApiClient Api
+@inject CultureState Culture
+@inject NavigationManager Navigation
+
+<section class="card">
+    <h2 class="card__title">@Culture.Text.FilterTitle</h2>
+
+    <form class="grid" method="get" action="/">
+        <input type="hidden" name="culture" value="@Culture.Code" />
+
+        <label class="field field--wide">
+            <span>@Culture.Text.SearchLabel</span>
+            <input type="search" name="search" value="@Search" placeholder="@Culture.Text.SearchPlaceholder" />
+        </label>
+
+        <label class="field">
+            <span>@Culture.Text.StatusLabel</span>
+            <select name="status">
+                <option value="">@Culture.Text.AllStatuses</option>
+                @foreach (var option in statuses)
+                {
+                    <option value="@option.Name" selected="@(string.Equals(option.Name, StatusName, StringComparison.Ordinal))">@option.Title</option>
+                }
+            </select>
+        </label>
+
+        <label class="field">
+            <span>@Culture.Text.PriorityLabel</span>
+            <select name="priority">
+                <option value="">@Culture.Text.AllPriorities</option>
+                @foreach (var option in priorities)
+                {
+                    <option value="@option.Name" selected="@(string.Equals(option.Name, PriorityName, StringComparison.Ordinal))">@option.Title</option>
+                }
+            </select>
+        </label>
+
+        <label class="field field--wide">
+            <span>@Culture.Text.DescriptionSearchLabel</span>
+            <input type="search" name="description" value="@DescriptionSearch" placeholder="@Culture.Text.DescriptionSearchPlaceholder" />
+        </label>
+
+        <label class="field">
+            <span>@Culture.Text.SortLabel</span>
+            <select name="sort">
+                <option value="status" selected="@(EffectiveSort == "status")">@Culture.Text.SortStatus</option>
+                <option value="priority" selected="@(EffectiveSort == "priority")">@Culture.Text.SortPriority</option>
+                <option value="createdAt desc" selected="@(EffectiveSort == "createdAt desc")">@Culture.Text.SortCreated</option>
+                <option value="dueDate" selected="@(EffectiveSort == "dueDate")">@Culture.Text.SortDueDate</option>
+                <option value="title" selected="@(EffectiveSort == "title")">@Culture.Text.SortTitle</option>
+            </select>
+        </label>
+
+        <div class="field field--action">
+            <button type="submit" class="button button--primary">@Culture.Text.Refresh</button>
+            <a class="button" href="@ResetLink">@Culture.Text.Reset</a>
+        </div>
+    </form>
+
+    <p class="hint">@Culture.Text.DescriptionHint</p>
+</section>
+
+<section class="card">
+    <div class="card__header">
+        <h2 class="card__title">@Culture.Text.TasksTitle</h2>
+        <span class="badge">@Culture.Text.Total: <strong>@(page?.TotalCount ?? 0)</strong></span>
+    </div>
+
+    @if (error is not null)
+    {
+        <p class="alert" role="alert">@error</p>
+    }
+
+    @if (NoticeText is { } notice)
+    {
+        <p class="alert alert--notice" role="status">@notice</p>
+    }
+
+    @if (page is null)
+    {
+        <p class="muted">@Culture.Text.Loading</p>
+    }
+    else if (page.Items.Count == 0)
+    {
+        <p class="muted">@Culture.Text.NoTasks</p>
+    }
+    else
+    {
+        <TaskTable Tasks="page.Items"
+                   Culture="Culture.Culture"
+                   Text="Culture.Text"
+                   Statuses="statuses"
+                   ReturnUrl="@ReturnUrl" />
+
+        <div class="pager">
+            @if (currentPage > 1)
+            {
+                <a class="button" href="@PageLink(currentPage - 1)">@Culture.Text.PreviousPage</a>
+            }
+            else
+            {
+                <span class="button button--disabled">@Culture.Text.PreviousPage</span>
+            }
+
+            <span class="pager__label">@Culture.Text.PageLabel @currentPage @Culture.Text.OfLabel @TotalPages</span>
+
+            @if (currentPage < TotalPages)
+            {
+                <a class="button" href="@PageLink(currentPage + 1)">@Culture.Text.NextPage</a>
+            }
+            else
+            {
+                <span class="button button--disabled">@Culture.Text.NextPage</span>
+            }
+        </div>
+    }
+</section>
+
+<section class="card">
+    <h2 class="card__title">@Culture.Text.NewTaskTitle</h2>
+
+    <form class="grid" method="post" action="/board/create">
+        <input type="hidden" name="returnUrl" value="@ReturnUrl" />
+
+        <label class="field field--wide">
+            <span>@Culture.Text.TitleLabel</span>
+            <input type="text" name="title" />
+        </label>
+
+        <label class="field field--wide">
+            <span>@Culture.Text.DescriptionLabel</span>
+            <input type="text" name="description" />
+        </label>
+
+        <label class="field">
+            <span>@Culture.Text.StatusLabel</span>
+            <select name="status">
+                @foreach (var option in statuses)
+                {
+                    <option value="@option.Name" selected="@(string.Equals(option.Name, TodoStatus.New.Name, StringComparison.Ordinal))">@option.Title</option>
+                }
+            </select>
+        </label>
+
+        <label class="field">
+            <span>@Culture.Text.PriorityLabel</span>
+            <select name="priority">
+                @foreach (var option in priorities)
+                {
+                    <option value="@option.Name" selected="@(string.Equals(option.Name, TodoPriority.Normal.Name, StringComparison.Ordinal))">@option.Title</option>
+                }
+            </select>
+        </label>
+
+        <label class="field">
+            <span>@Culture.Text.DueLabel</span>
+            <input type="date" name="dueDate" />
+        </label>
+
+        <div class="field field--action">
+            <button type="submit" class="button button--primary">@Culture.Text.AddTask</button>
+        </div>
+    </form>
+</section>
+
+<section class="card">
+    <h2 class="card__title">@Culture.Text.LegendTitle</h2>
+    <p class="hint">@Culture.Text.LegendHint</p>
+
+    <ul class="legend">
+        @foreach (var option in statuses)
+        {
+            <li class="legend__item">
+                <span class="chip">@option.Title</span>
+                <span class="legend__description">@option.Description</span>
+            </li>
+        }
+    </ul>
+</section>
+
+@code {
+    private const int PageSize = 5;
+
+    private static readonly string[] SortKeys =
+    [
+        "status",
+        "status desc",
+        "priority",
+        "priority desc",
+        "createdAt desc",
+        "dueDate",
+        "title"
+    ];
+
+    private IReadOnlyList<TodoOptionDto> statuses = [];
+    private IReadOnlyList<TodoOptionDto> priorities = [];
+    private TodoTaskPageDto? page;
+    private string? error;
+    private int currentPage = 1;
+
+    [SupplyParameterFromQuery(Name = "search")]
+    public string? Search { get; set; }
+
+    [SupplyParameterFromQuery(Name = "status")]
+    public string? StatusName { get; set; }
+
+    [SupplyParameterFromQuery(Name = "priority")]
+    public string? PriorityName { get; set; }
+
+    [SupplyParameterFromQuery(Name = "description")]
+    public string? DescriptionSearch { get; set; }
+
+    [SupplyParameterFromQuery(Name = "sort")]
+    public string? Sort { get; set; }
+
+    [SupplyParameterFromQuery(Name = "page")]
+    public int? PageNumber { get; set; }
+
+    [SupplyParameterFromQuery(Name = "notice")]
+    public string? Notice { get; set; }
+
+    private string EffectiveSort => Sort is not null && SortKeys.Contains(Sort, StringComparer.Ordinal)
+        ? Sort
+        : "createdAt desc";
+
+    private string ReturnUrl => "/" + Navigation.ToBaseRelativePath(Navigation.Uri);
+
+    private string ResetLink => $"/?culture={Uri.EscapeDataString(Culture.Code)}";
+
+    private string? NoticeText => string.Equals(Notice, "TitleRequired", StringComparison.Ordinal)
+        ? Culture.Text.TitleRequired
+        : null;
+
+    private int TotalPages => page is null ? 1 : Math.Max(1, (page.TotalCount + PageSize - 1) / PageSize);
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var options = await Api.GetOptionsAsync(Culture.Code);
+            statuses = options.Statuses;
+            priorities = options.Priorities;
+
+            StatusName = ValidateName(StatusName, statuses);
+            PriorityName = ValidateName(PriorityName, priorities);
+            currentPage = PageNumber is > 1 ? PageNumber.Value : 1;
+
+            page = await Api.GetTasksAsync(new TodoQuery(Culture.Code, BuildFilter(), EffectiveSort, currentPage, PageSize));
+
+            if (page.Items.Count == 0 && page.TotalCount > 0 && currentPage > 1)
+            {
+                currentPage = TotalPages;
+                page = await Api.GetTasksAsync(new TodoQuery(Culture.Code, BuildFilter(), EffectiveSort, currentPage, PageSize));
+            }
+        }
+        catch (Exception exception) when (exception is HttpRequestException or System.Text.Json.JsonException)
+        {
+            error = $"{Culture.Text.ErrorPrefix} {exception.Message}";
+        }
+    }
+
+    private static string? ValidateName(string? name, IReadOnlyList<TodoOptionDto> options) =>
+        string.IsNullOrWhiteSpace(name) || options.Any(option => string.Equals(option.Name, name, StringComparison.Ordinal))
+            ? name
+            : null;
+
+    private string? BuildFilter()
+    {
+        var parts = new List<string>(4);
+
+        if (!string.IsNullOrWhiteSpace(Search))
+        {
+            parts.Add($"(title=*{Escape(Search)}|description=*{Escape(Search)})");
+        }
+
+        AddSelectedOptionFilter(parts, "status", StatusName, statuses);
+        AddSelectedOptionFilter(parts, "priority", PriorityName, priorities);
+
+        if (!string.IsNullOrWhiteSpace(DescriptionSearch))
+        {
+            parts.Add($"statusDescription=*{Escape(DescriptionSearch)}");
+        }
+
+        return parts.Count == 0 ? null : string.Join(',', parts);
+    }
+
+    private static void AddSelectedOptionFilter(
+        List<string> parts,
+        string key,
+        string? selectedName,
+        IReadOnlyList<TodoOptionDto> options)
+    {
+        if (string.IsNullOrWhiteSpace(selectedName))
+        {
+            return;
+        }
+
+        var option = options.FirstOrDefault(candidate => string.Equals(candidate.Name, selectedName, StringComparison.Ordinal));
+
+        if (option is not null)
+        {
+            parts.Add($"{key}={Escape(option.Title)}");
+        }
+    }
+
+    /// <summary>Escapes the Gridify separators so a typed value cannot break the filter expression.</summary>
+    private static string Escape(string value) => value
+        .Replace("\\", "\\\\", StringComparison.Ordinal)
+        .Replace(",", "\\,", StringComparison.Ordinal)
+        .Replace("|", "\\|", StringComparison.Ordinal)
+        .Replace("(", "\\(", StringComparison.Ordinal)
+        .Replace(")", "\\)", StringComparison.Ordinal);
+
+    private string PageLink(int pageNumber)
+    {
+        var parameters = new List<KeyValuePair<string, string?>> { new("culture", Culture.Code) };
+
+        AddIfNotEmpty(parameters, "search", Search);
+        AddIfNotEmpty(parameters, "status", StatusName);
+        AddIfNotEmpty(parameters, "priority", PriorityName);
+        AddIfNotEmpty(parameters, "description", DescriptionSearch);
+        AddIfNotEmpty(parameters, "sort", EffectiveSort);
+        parameters.Add(new("page", pageNumber.ToString(CultureInfo.InvariantCulture)));
+
+        return "/" + QueryHelpers.AddQueryString(string.Empty, parameters);
+    }
+
+    private static void AddIfNotEmpty(List<KeyValuePair<string, string?>> parameters, string key, string? value)
+    {
+        if (!string.IsNullOrWhiteSpace(value))
+        {
+            parameters.Add(new(key, value));
+        }
+    }
+}

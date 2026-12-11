@@ -1,0 +1,78 @@
+<table class="tasks">
+    <thead>
+        <tr>
+            <th>@Text.ColumnTitle</th>
+            <th>@Text.ColumnStatus</th>
+            <th>@Text.ColumnPriority</th>
+            <th>@Text.ColumnDue</th>
+            <th>@Text.ColumnCreated</th>
+            <th>@Text.ColumnActions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var task in Tasks)
+        {
+            <tr>
+                <td class="task">
+                    <span class="task__title">@task.Title</span>
+                    @if (!string.IsNullOrWhiteSpace(task.Description))
+                    {
+                        <span class="task__description">@task.Description</span>
+                    }
+                </td>
+                <td>
+                    <span class="chip" title="@task.StatusDescription">@task.StatusTitle</span>
+                </td>
+                <td>
+                    <span class="chip chip--priority">@task.PriorityTitle</span>
+                </td>
+                <td class="nowrap">@FormatDate(task.DueDate)</td>
+                <td class="nowrap">@task.CreatedAt.ToString("d", Culture)</td>
+                <td class="task__actions">
+                    <form method="post" action="/board/status" class="inline-form">
+                        <input type="hidden" name="returnUrl" value="@ReturnUrl" />
+                        <input type="hidden" name="id" value="@task.Id" />
+                        <select name="status" aria-label="@Text.ColumnStatus">
+                            @foreach (var option in Statuses)
+                            {
+                                <option value="@option.Name" selected="@(string.Equals(option.Name, task.StatusName, StringComparison.Ordinal))">@option.Title</option>
+                            }
+                        </select>
+                        <button type="submit" class="button button--ghost">@Text.ApplyStatus</button>
+                    </form>
+
+                    <form method="post" action="/board/advance" class="inline-form">
+                        <input type="hidden" name="returnUrl" value="@ReturnUrl" />
+                        <input type="hidden" name="id" value="@task.Id" />
+                        <button type="submit" class="button button--ghost">@Text.Advance</button>
+                    </form>
+
+                    <form method="post" action="/board/delete" class="inline-form">
+                        <input type="hidden" name="returnUrl" value="@ReturnUrl" />
+                        <input type="hidden" name="id" value="@task.Id" />
+                        <button type="submit" class="button button--ghost button--danger">@Text.Delete</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<TodoTaskDto> Tasks { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public CultureInfo Culture { get; set; } = CultureInfo.InvariantCulture;
+
+    [Parameter, EditorRequired]
+    public UiStrings Text { get; set; } = UiStrings.English;
+
+    [Parameter, EditorRequired]
+    public string ReturnUrl { get; set; } = "/";
+
+    [Parameter]
+    public IReadOnlyList<TodoOptionDto> Statuses { get; set; } = [];
+
+    private string FormatDate(DateOnly? date) => date?.ToString("d", Culture) ?? "—";
+}

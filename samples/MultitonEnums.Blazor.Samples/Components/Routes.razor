@@ -1,0 +1,12 @@
+@inject CultureState Culture
+
+<Router AppAssembly="typeof(App).Assembly">
+    <Found Context="routeData">
+        <RouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)" />
+    </Found>
+    <NotFound>
+        <LayoutView Layout="typeof(Layout.MainLayout)">
+            <p class="muted">@Culture.Text.NotFound</p>
+        </LayoutView>
+    </NotFound>
+</Router>

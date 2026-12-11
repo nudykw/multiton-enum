@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <RootNamespace>MultitonEnums.TestRunner</RootNamespace>
+        <IsPackable>false</IsPackable>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="xunit" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\tests\MultitonEnums.Tests\MultitonEnums.Tests.csproj" />
+        <ProjectReference Include="..\..\tests\MultitonEnum.Generators.Tests\MultitonEnum.Generators.Tests.csproj" />
+        <ProjectReference Include="..\..\tests\MultitonEnums.WebApi.Tests\MultitonEnums.WebApi.Tests.csproj" />
+        <ProjectReference Include="..\..\tests\MultitonEnums.Blazor.Tests\MultitonEnums.Blazor.Tests.csproj" />
+    </ItemGroup>
+
+</Project>

@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+    <PropertyGroup>
+        <RootNamespace>MultitonEnums.Blazor.Samples</RootNamespace>
+
+        <!-- This offline machine has no Microsoft.AspNetCore.App.Internal.Assets package (the pack that
+             ships the framework static web assets, e.g. _framework/blazor.web.js). The board therefore
+             uses static server rendering plus plain HTML forms, which needs neither the pack nor the
+             client script. On a machine with network access remove this switch and add
+             .AddInteractiveServerRenderMode() to get the interactive Blazor Server model. -->
+        <RequiresAspNetWebAssets>false</RequiresAspNetWebAssets>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Gridify" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\src\MultitonEnums\MultitonEnums.csproj" />
+        <ProjectReference Include="..\..\generators\MultitonEnum.Generators\MultitonEnum.Generators.csproj"
+                          OutputItemType="Analyzer"
+                          ReferenceOutputAssembly="false" />
+    </ItemGroup>
+
+</Project>
